@@ -33,3 +33,30 @@ export function renderScan(scan) {
 
   return lines.join('\n');
 }
+
+// The Keeper freshness verdict on top of a scan.
+export function renderFreshness(scan, verdict) {
+  const badge = { healthy: 'HEALTHY', aging: 'AGING', 'at-risk': 'AT RISK', critical: 'CRITICAL' }[verdict.status] || verdict.status;
+  const lines = [];
+  lines.push(`Freshness: ${scan.name} — ${badge}`);
+  if (verdict.runtime.declared) {
+    const tag = verdict.runtime.eol ? (verdict.runtime.floor ? '  (minimum is EOL)' : '  (END OF LIFE)') : '';
+    lines.push(`  runtime: Node ${verdict.runtime.declared}${tag}`);
+  }
+  lines.push(`  deps:    ${verdict.deps.total} declared · ${verdict.deps.outdated} outdated (${verdict.deps.major.length} major, ${verdict.deps.minor.length} minor, ${verdict.deps.patch.length} patch)`);
+  if (verdict.vulnerabilities && (verdict.vulnerabilities.total ?? 0) > 0) {
+    lines.push(`  vulns:   ${verdict.vulnerabilities.total} (${verdict.vulnerabilities.critical ?? 0} critical, ${verdict.vulnerabilities.high ?? 0} high)`);
+  }
+
+  lines.push('');
+  lines.push('  Issues:');
+  if (!verdict.issues.length) lines.push('    (none — this repo is in good shape)');
+  for (const i of verdict.issues) lines.push(`    [${i.severity.toUpperCase().padEnd(8)}] ${i.detail}`);
+
+  lines.push('');
+  lines.push('  Safe update plan:');
+  verdict.updatePlan.forEach((p, i) => lines.push(`    ${i + 1}. (${p.risk} risk) ${p.action}`));
+  lines.push('');
+  lines.push('  Note: this is a plan, not an action. Repo Keeper proposes; it never pushes or deploys.');
+  return lines.join('\n');
+}

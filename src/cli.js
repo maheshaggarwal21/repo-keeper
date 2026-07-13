@@ -4,8 +4,9 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
 const COMMANDS = {
-  scan: () => import('./commands/scan.js')
-  // freshen  (M2), docs (M3), audit (M4), report (M5) land next.
+  scan: () => import('./commands/scan.js'),
+  freshen: () => import('./commands/freshen.js')
+  // docs (M3), audit (M4), report (M5) land next.
 };
 
 const HELP = `keeper — keep your repos alive
@@ -15,11 +16,12 @@ Usage: keeper <command> [path] [options]
 Commands:
   scan [path]   Cheap vital-signs scan: stack, structure, manifest, lockfile,
                 README/tests/CI/license presence, last-commit age (--json for raw)
+  freshen [path]  Freshness verdict + safe update plan: EOL runtime, vulnerabilities,
+                outdated deps, missing scaffolding (--offline skips npm, --json for raw)
   help          Show this help
   version       Show version
 
 Coming (build in progress):
-  freshen       Detect dependency rot + EOL runtime; propose a safe update plan
   docs          Detect README drift; regenerate an accurate README
   audit         Five-check security audit (verified, low false-positive)
   report        All three, in one vitality report
