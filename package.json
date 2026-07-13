@@ -1,0 +1,23 @@
+{
+  "name": "repo-keeper",
+  "version": "0.1.0",
+  "description": "Keep your repos alive: freshness, doc-sync, and security in one CLI.",
+  "type": "module",
+  "bin": {
+    "keeper": "bin/keeper.js"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT",
+  "keywords": [
+    "dependencies",
+    "maintenance",
+    "documentation",
+    "security",
+    "cli"
+  ]
+}
