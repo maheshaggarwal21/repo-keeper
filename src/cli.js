@@ -5,8 +5,9 @@ import path from 'node:path';
 
 const COMMANDS = {
   scan: () => import('./commands/scan.js'),
-  freshen: () => import('./commands/freshen.js')
-  // docs (M3), audit (M4), report (M5) land next.
+  freshen: () => import('./commands/freshen.js'),
+  docs: () => import('./commands/docs.js')
+  // audit (M4), report (M5) land next.
 };
 
 const HELP = `keeper — keep your repos alive
@@ -18,11 +19,12 @@ Commands:
                 README/tests/CI/license presence, last-commit age (--json for raw)
   freshen [path]  Freshness verdict + safe update plan: EOL runtime, vulnerabilities,
                 outdated deps, missing scaffolding (--offline skips npm, --json for raw)
+  docs [path]   Doc-Sync: report where the README drifted from the code; --write emits
+                an accurate README.generated.md (never overwrites your README)
   help          Show this help
   version       Show version
 
 Coming (build in progress):
-  docs          Detect README drift; regenerate an accurate README
   audit         Five-check security audit (verified, low false-positive)
   report        All three, in one vitality report
 `;

@@ -22,7 +22,7 @@ Early build (v0.1). Shipping milestone by milestone:
 
 - [x] **M1** — project scaffold + shared scanner core (`keeper scan`)
 - [x] **M2** — Keeper freshness (`keeper freshen`): EOL runtime (floor vs pin), vulnerabilities, outdated deps, missing scaffolding → verdict + safe update plan
-- [ ] **M3** — Doc-Sync
+- [x] **M3** — Doc-Sync (`keeper docs`): README-drift detection + accurate README regeneration
 - [ ] **M4** — Security Auditor
 - [ ] **M5** — Integration (`keeper report`) + self-run
 

@@ -60,3 +60,19 @@ export function renderFreshness(scan, verdict) {
   lines.push('  Note: this is a plan, not an action. Repo Keeper proposes; it never pushes or deploys.');
   return lines.join('\n');
 }
+
+// Doc-Sync drift report.
+export function renderDocs(scan, analysis) {
+  const lines = [];
+  lines.push(`Doc-Sync: ${scan.name}`);
+  if (!analysis.findings.length) {
+    lines.push('  README matches the code — no drift found.');
+    return lines.join('\n');
+  }
+  lines.push(`  ${analysis.findings.length} drift issue(s) — the README no longer matches reality:`);
+  for (const f of analysis.findings) lines.push(`    [${f.severity.toUpperCase().padEnd(6)}] ${f.detail}`);
+  lines.push('');
+  lines.push('  Run `keeper docs <path> --write` to write an accurate README skeleton to README.generated.md');
+  lines.push('  (it never overwrites your README — you review and merge).');
+  return lines.join('\n');
+}

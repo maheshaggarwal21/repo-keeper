@@ -60,6 +60,8 @@ export function readManifest(dir) {
   return {
     name: pkg.name ?? null,
     version: pkg.version ?? null,
+    description: pkg.description ?? null,
+    bin: pkg.bin ?? null,
     private: Boolean(pkg.private),
     type: pkg.type ?? 'commonjs',
     engines: pkg.engines ?? null,
