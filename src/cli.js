@@ -6,8 +6,9 @@ import path from 'node:path';
 const COMMANDS = {
   scan: () => import('./commands/scan.js'),
   freshen: () => import('./commands/freshen.js'),
-  docs: () => import('./commands/docs.js')
-  // audit (M4), report (M5) land next.
+  docs: () => import('./commands/docs.js'),
+  audit: () => import('./commands/audit.js')
+  // report (M5) lands next.
 };
 
 const HELP = `keeper — keep your repos alive
@@ -21,11 +22,12 @@ Commands:
                 outdated deps, missing scaffolding (--offline skips npm, --json for raw)
   docs [path]   Doc-Sync: report where the README drifted from the code; --write emits
                 an accurate README.generated.md (never overwrites your README)
+  audit [path]  Security audit: hardcoded secrets, exposed .env, browser-leaked secrets,
+                vulnerable deps — verified, low false-positive (--offline skips npm audit)
   help          Show this help
   version       Show version
 
 Coming (build in progress):
-  audit         Five-check security audit (verified, low false-positive)
   report        All three, in one vitality report
 `;
 

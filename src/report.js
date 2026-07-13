@@ -76,3 +76,26 @@ export function renderDocs(scan, analysis) {
   lines.push('  (it never overwrites your README — you review and merge).');
   return lines.join('\n');
 }
+
+// Security Auditor findings report (most severe first).
+export function renderAudit(scan, audit) {
+  const lines = [];
+  lines.push(`Security audit: ${scan.name}`);
+  if (audit.clean) {
+    lines.push('  No hardcoded secrets, exposed .env, or browser-leaked secrets found.');
+    lines.push('  (Deep logic checks — IDOR, price trust, authz — still need human review.)');
+    return lines.join('\n');
+  }
+  const c = audit.counts;
+  lines.push(`  ${audit.findings.length} finding(s): ${c.critical || 0} critical, ${c.high || 0} high, ${c.medium || 0} medium, ${c.low || 0} low`);
+  lines.push('');
+  for (const f of audit.findings) {
+    const loc = f.line ? `${f.file}:${f.line}` : f.file;
+    lines.push(`  [${f.severity.toUpperCase().padEnd(8)}] ${loc}  (${f.confidence} confidence)`);
+    lines.push(`      ${f.detail}`);
+    lines.push(`      fix: ${f.fix}`);
+  }
+  lines.push('');
+  lines.push('  Findings are advisory — Repo Keeper never edits or rotates secrets for you.');
+  return lines.join('\n');
+}
