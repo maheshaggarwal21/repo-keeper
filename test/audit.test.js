@@ -40,6 +40,19 @@ test('example/lock files are skipped', () => {
   assert.equal(scanForSecrets({ 'package-lock.json': `"x":"${AWS}"` }).length, 0);
 });
 
+test('a secret in a test/fixture/scenario file is downgraded, not screamed as critical', () => {
+  for (const p of ['test/thing.test.js', 'src/eval/scenarios.js', '__tests__/x.js', 'examples/demo.js']) {
+    const f = scanForSecrets({ [p]: `const k = "${AWS}";` });
+    assert.equal(f.length, 1, p);
+    assert.equal(f[0].severity, 'low', p);
+    assert.equal(f[0].confidence, 'low', p);
+    assert.match(f[0].detail, /test\/fixture/);
+  }
+  // but the same secret in real source stays critical
+  const real = scanForSecrets({ 'src/config.js': `const k = "${AWS}";` });
+  assert.equal(real[0].severity, 'critical');
+});
+
 test('a committed .env not in .gitignore is critical; ignored is fine', () => {
   const withEnv = { '.env': 'DATABASE_URL=postgres://u:p@h/db' };
   const bad = checkEnvExposure(withEnv, { gitignore: 'node_modules\n' });

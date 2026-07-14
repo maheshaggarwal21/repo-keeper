@@ -99,3 +99,22 @@ export function renderAudit(scan, audit) {
   lines.push('  Findings are advisory — Repo Keeper never edits or rotates secrets for you.');
   return lines.join('\n');
 }
+
+const BADGE = { healthy: 'HEALTHY', aging: 'AGING', 'at-risk': 'AT RISK', critical: 'CRITICAL' };
+
+// The full vitality report: one headline verdict, then all three sections.
+export function renderReport(scan, { freshness, docs, audit, overall }) {
+  const c = audit.counts || {};
+  const lines = [];
+  lines.push('='.repeat(64));
+  lines.push(`VITALITY REPORT: ${scan.name}    OVERALL: ${BADGE[overall.status] || overall.status}`);
+  lines.push('='.repeat(64));
+  lines.push(`  freshness: ${BADGE[overall.parts.freshness]}   ·   docs: ${docs.findings.length} drift issue(s)   ·   security: ${audit.findings.length} finding(s) (${c.critical || 0} crit, ${c.high || 0} high)`);
+  lines.push('');
+  lines.push(renderFreshness(scan, freshness));
+  lines.push('');
+  lines.push(renderDocs(scan, docs));
+  lines.push('');
+  lines.push(renderAudit(scan, audit));
+  return lines.join('\n');
+}

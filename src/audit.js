@@ -30,6 +30,16 @@ function isPlaceholder(value) {
   return PLACEHOLDER.test(value);
 }
 
+// Test fixtures, mocks, examples, and eval scenarios routinely hold fake secrets on
+// purpose. A real secret CAN hide there too, so we never drop the finding — we
+// downgrade it to a low "verify this" note instead of a screaming critical. Cutting
+// this noise is what keeps the tool trustworthy.
+const TEST_PATH = /(?:^|[/_.-])(?:tests?|__tests__|specs?|fixtures?|mocks?|examples?|samples?|scenarios?|stories)(?:[/_.-]|$)/i;
+
+function isTestFixture(rel) {
+  return TEST_PATH.test(rel);
+}
+
 // Scan an injected { relpath: content } map for hardcoded secrets.
 export function scanForSecrets(files) {
   const findings = [];
@@ -43,15 +53,21 @@ export function scanForSecrets(files) {
         if (!m) continue;
         const value = rule.valueGroup ? m[rule.valueGroup] : m[0];
         if (isPlaceholder(value)) continue;
+        const inTest = isTestFixture(rel);
+        const label = rule.id.replace(/-/g, ' ');
         findings.push({
           check: 'hardcoded-secret',
           rule: rule.id,
-          severity: rule.severity,
-          confidence: rule.confidence,
+          severity: inTest ? 'low' : rule.severity,
+          confidence: inTest ? 'low' : rule.confidence,
           file: rel,
           line: i + 1,
-          detail: `Possible ${rule.id.replace(/-/g, ' ')} committed in source.`,
-          fix: 'Move it to an environment variable, and rotate the secret — it is compromised the moment it enters git history.'
+          detail: inTest
+            ? `Possible ${label} in a test/fixture file — usually fake test data, but confirm it is not a real key.`
+            : `Possible ${label} committed in source.`,
+          fix: inTest
+            ? 'If it is a real key, move it to an environment variable and rotate it; if it is fake test data, ignore.'
+            : 'Move it to an environment variable, and rotate the secret — it is compromised the moment it enters git history.'
         });
       }
     });

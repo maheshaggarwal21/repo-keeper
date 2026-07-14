@@ -18,22 +18,35 @@ Three agents over one cheap repo scan:
 
 ## Status
 
-Early build (v0.1). Shipping milestone by milestone:
+**v0.1 — all five milestones shipped.** Every command runs and is self-tested.
 
 - [x] **M1** — project scaffold + shared scanner core (`keeper scan`)
 - [x] **M2** — Keeper freshness (`keeper freshen`): EOL runtime (floor vs pin), vulnerabilities, outdated deps, missing scaffolding → verdict + safe update plan
 - [x] **M3** — Doc-Sync (`keeper docs`): README-drift detection + accurate README regeneration
-- [x] **M4** — Security Auditor (`keeper audit`): hardcoded secrets, exposed .env, browser-leaked secrets, vulnerable deps — verified, low false-positive
-- [ ] **M5** — Integration (`keeper report`) + self-run
+- [x] **M4** — Security Auditor (`keeper audit`): hardcoded secrets, exposed .env, browser-leaked secrets, vulnerable deps — verified, low false-positive (test/fixture matches auto-downgraded)
+- [x] **M5** — Integration (`keeper report`): all three agents + one overall vitality verdict
 
 ## Usage
 
 ```
-node bin/keeper.js scan [path]     # cheap vital-signs scan (--json for raw)
-node bin/keeper.js help
+node bin/keeper.js report [path]   # the whole picture: freshness + docs + security + verdict
+node bin/keeper.js scan    [path]  # cheap vital-signs scan
+node bin/keeper.js freshen [path]  # dependency rot + EOL runtime + safe update plan
+node bin/keeper.js docs    [path]  # README drift ( --write regenerates README.generated.md )
+node bin/keeper.js audit   [path]  # security findings, most severe first
 ```
 
-Requires Node ≥ 18. No dependencies for the core scan; it runs offline.
+Add `--offline` to skip the `npm outdated`/`npm audit` network calls, `--json` for raw output.
+Requires Node ≥ 18. No runtime dependencies; the core runs offline.
+
+## Example
+
+`keeper report` on a real repo gives one verdict and three sections:
+
+```
+VITALITY REPORT: your-repo    OVERALL: AT RISK
+  freshness: AT RISK  ·  docs: 2 drift issue(s)  ·  security: 1 finding (1 crit, 0 high)
+```
 
 ## Run the tests
 

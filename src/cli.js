@@ -7,8 +7,8 @@ const COMMANDS = {
   scan: () => import('./commands/scan.js'),
   freshen: () => import('./commands/freshen.js'),
   docs: () => import('./commands/docs.js'),
-  audit: () => import('./commands/audit.js')
-  // report (M5) lands next.
+  audit: () => import('./commands/audit.js'),
+  report: () => import('./commands/report.js')
 };
 
 const HELP = `keeper — keep your repos alive
@@ -24,11 +24,10 @@ Commands:
                 an accurate README.generated.md (never overwrites your README)
   audit [path]  Security audit: hardcoded secrets, exposed .env, browser-leaked secrets,
                 vulnerable deps — verified, low false-positive (--offline skips npm audit)
+  report [path]  All three agents in one vitality report + an overall verdict
+                (--offline skips npm, --json for raw)
   help          Show this help
   version       Show version
-
-Coming (build in progress):
-  report        All three, in one vitality report
 `;
 
 export async function run(argv) {
